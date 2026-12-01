@@ -1,18 +1,19 @@
 [build-system]
-requires = ["hatchling", "hatch-vcs"]
-build-backend = "hatchling.build"
+requires = ["uv_build>=0.12,<0.14"]
+build-backend = "uv_build"
 
 [project]
 name = "lasio"
-dynamic = ["version"]
+version = "0.34+seequent1"
 description = "Read/write well data from Log ASCII Standard (LAS) files"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = ["numpy"]
 authors = [
     { name = "Kent Inverarity", email = "kinverarity@hotmail.com" }
 ]
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 keywords = ["science", "geophysics", "io"]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -23,23 +24,22 @@ classifiers = [
     "Intended Audience :: End Users/Desktop",
     "Intended Audience :: Other Audience",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Natural Language :: English",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering",
     "Topic :: System :: Filesystems",
     "Topic :: Scientific/Engineering :: Information Analysis"
 ]
 
 [project.optional-dependencies]
-all = ["pandas", "chardet", "openpyxl"]
-test = ["pytest>=6", "pytest-cov", "coverage", "codecov", "pytest-benchmark", "black", "pandas", "chardet", "openpyxl"]
+all = ["pandas", "chardet>=5,<6", "openpyxl"]
+test = ["pytest>=6", "pytest-cov", "coverage", "codecov", "pytest-benchmark", "black", "pandas", "chardet>=5,<6", "openpyxl"]
 
 [project.scripts]
 las2excel = "lasio.excel:main"
@@ -47,11 +47,11 @@ las2excelbulk = "lasio.excel:main_bulk"
 lasversionconvert = "lasio.convert_version:convert_version"
 lasio = "lasio:version"
 
-[tool.hatch.version]
-source = "vcs"
+[tool.uv.build-backend]
+module-root = ""
+source-include = ["tests/**", ".coveragerc"]
 
 [tool.pytest.ini_options]
 log_cli = true
 addopts = "--doctest-modules --cov-config=.coveragerc --cov-report xml --cov-report term --cov=lasio"
 testpaths = ["tests"]
-

@@ -144,15 +144,15 @@ Testing
 -------
 
 Every time lasio's main branch is updated, automated tests are run using
-`GitHub Actions`_ on Python 3.7, 3.8, 3.9 and 3.10 on Ubuntu and Windows.
-lasio may work on Python 3.3, 3.4, 3.5, 3.6 but these are not regularly tested.
+`GitHub Actions`_ on Python 3.10 through 3.14 on Ubuntu and Windows.
+Older Python versions are not supported.
 
 To run tests yourself:
 
 .. code-block:: console
 
     $ pip install "lasio[test]"
-    $ pytest
+    $ python -m pytest
 
 .. _GitHub Actions: https://github.com/kinverarity1/lasio/actions/workflows/ci-tests.yml
 
@@ -211,6 +211,22 @@ performance.
     --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
+Building distributions
+----------------------
+
+This fork uses ``uv_build`` as its PEP 517 build backend. Building and running
+lasio do not require setuptools. From the repository root, run::
+
+    $ uv build
+
+This creates a wheel and source archive in ``dist/``. Standard PEP 517
+frontends such as ``python -m build`` are also supported.
+
+The package version is set in ``[project].version`` in ``pyproject.toml``,
+not inferred from Git tags. Update it before creating a release, using a
+fork version such as ``0.34+seequent1``. Leapfrog's dependency build overrides
+this metadata with its selected package version before building the wheel.
+
 Publishing a new release
 ------------------------
 
@@ -221,11 +237,11 @@ Publishing a new release
 5. Find changes since last version release: see `list of commits <https://github.com/kinverarity1/lasio/commits/main>`__.
 6. Summarise these changes in ``changelog.rst``.
 7. Run the Jupyter Noteook at `docs/Add links to GitHub for all issue and PR refs in changelog.ipynb <docs/Add%20links%20to%20GitHub%20for%20all%20issue%20and%20PR%20refs%20in%20changelog.ipynb>`__ to add hyperlinks for all issue and PR references. Or you could do it manually :-)
-8. Edit the citation file: ``CITATION.cff`` to update the new version number
+8. Update ``[project].version`` in ``pyproject.toml`` and the version in ``CITATION.cff``.
 9. Commit with a message e.g. ``Release v0.31``
 10. Tag with the same message e.g. ``git tag v0.31``
 11. Push to github - first the commit: ``git push origin main --tags``
-12. Create a universal wheel: ``python -m build``
+12. Create a universal wheel and source archive: ``uv build``
 13. This will put a new wheel file and a .tar.gz source distribution file in ``dist/``
 14. This will put a source distribution archive in ``dist/``
 15. Upload all the new distribution release files (wheel and archive) to PyPI: ``twine upload dist/*0.31*``. You will need to have created an lasio-specific API token on PyPI.

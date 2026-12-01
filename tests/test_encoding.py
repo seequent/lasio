@@ -1,8 +1,33 @@
 import os
+import sys
 
 from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
 
 from lasio import read, reader
+
+
+@pytest.mark.parametrize("auto", [True, "pyuchardet", "PYUCHARDET"])
+def test_pyuchardet_selection(monkeypatch, auto):
+    calls = []
+
+    def detect(raw):
+        calls.append(raw)
+        return {"encoding": "UTF-8"}
+
+    def unexpected_detector(raw):
+        pytest.fail("pyuchardet should be preferred over fallback detectors")
+
+    monkeypatch.setitem(sys.modules, "pyuchardet", SimpleNamespace(detect=detect))
+    for fallback in ("cchardet", "chardet"):
+        monkeypatch.setitem(
+            sys.modules, fallback, SimpleNamespace(detect=unexpected_detector)
+        )
+
+    assert reader.get_encoding(auto, b"example") == "UTF-8"
+    assert calls == [b"example"]
 
 
 def egfn(fn):
