@@ -44,5 +44,6 @@ docs/test*
 .pydevproject
 
 .vscode*
+.idea/
 coverage.xml*
 htmlcov

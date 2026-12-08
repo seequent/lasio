@@ -1,7 +1,7 @@
 Installation
 ============
 
-lasio is written to be compatible with Python 3.7+. The best
+lasio requires Python 3.10 or newer. The best
 way to install is using pip.
 
 .. code-block:: bash
@@ -14,7 +14,7 @@ The final version of lasio with Python 2.7 support is v0.26.
 
 There are some other packages which lasio will use to
 provide extra functionality if they are installed (`pandas`_,
-`cChardet`_ and/or `chardet`_, and `openpyxl`_). I
+``pyuchardet`` (provided by Leapfrog), `chardet`_, and `openpyxl`_). I
 recommend installing these with:
 
 .. code-block:: bash
@@ -22,6 +22,15 @@ recommend installing these with:
     $ pip install "lasio[all]"
 
 lasio is now installed.
+
+Automatic encoding detection prefers ``pyuchardet`` when installed. It is
+provided by Leapfrog's dependency build, not PyPI. The ``all`` extra installs
+`chardet`_ for standalone use; existing installations of `cChardet`_ also remain
+supported as a fallback.
+
+The standalone extra uses chardet 5.x because newer versions misidentify the
+Latin-1 encoding fixtures as CP437. This does not change the preference for
+``pyuchardet`` in Leapfrog.
 
 To upgrade to the latest PyPI version, use:
 
@@ -46,5 +55,3 @@ the latest changes from `GitHub`_:
 .. _chardet: https://github.com/chardet/chardet
 .. _openpyxl: https://openpyxl.readthedocs.io/en/stable/
 .. _GitHub: https://github.com/kinverarity1/lasio
-
-
