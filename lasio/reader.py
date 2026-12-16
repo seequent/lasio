@@ -429,7 +429,7 @@ def read_data_section_iterative_normal_engine(
     title = file_obj.readline()
 
     def items(f, start_line_no, end_line_no):
-        for line_no, line in enumerate(f, start=start_line_no+1):
+        for line_no, line in enumerate(f, start=start_line_no + 1):
             line = line.strip("\n").strip()
             if line.startswith(ignore_data_comments):
                 continue
@@ -556,10 +556,15 @@ def read_data_section_iterative_numpy_engine(file_obj, line_nos):
     file_obj.seek(0)
 
     # unpack=True transforms the data from an array of rows to an array of columns.
-    # loose=False will throw an error on non-numerical data, which then sends the 
+    # loose=False will throw an error on non-numerical data, which then sends the
     # parsing to the 'normal' parser.
     array = np.genfromtxt(
-        file_obj, skip_header=first_line, max_rows=max_rows, names=None, unpack=True, loose=False
+        file_obj,
+        skip_header=first_line,
+        max_rows=max_rows,
+        names=None,
+        unpack=True,
+        loose=False,
     )
 
     # If there is only one data row or a single column, np.genfromtxt treats it as one array of
@@ -733,7 +738,6 @@ def parse_header_items_section(
 
 
 class SectionParser(object):
-
     """Parse lines from header sections.
 
     Arguments:
@@ -860,7 +864,7 @@ class SectionParser(object):
 
         """
         # number_strings: fields that shouldn't be converted to numbers
-        number_strings = ["API", "UWI"]
+        number_strings = ["API", "UWI", "WELL"]
 
         key_order = self.orders.get(keys["name"], self.default_order)
 
@@ -1012,7 +1016,7 @@ def configure_metadata_patterns(line, section_name):
     # 3. double_dots '..' caused by mnemonic abbreviation (with period)
     #    next to the dot delimiter.
     if ":" in line:
-        if not "." in line[:line.find(":")]:
+        if not "." in line[: line.find(":")]:
             # If there is no period, then we assume that the colon exists and
             # everything on the left is the name, and everything on the right
             # is the value - therefore no unit or description field.
