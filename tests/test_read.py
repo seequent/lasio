@@ -222,6 +222,13 @@ def test_v12_inf_api_leading_zero_value():
     assert isinstance(las.well["STRT"].value, Number)
 
 
+def test_v12_inf_well_leading_zero_value():
+    las = lasio.read(stegfn("1.2", "sample_inf_well_leading_zero.las"))
+    assert las.well["WELL"].value == "05001095820000"
+    # check that numerical fields are still treated as numbers
+    assert isinstance(las.well["STRT"].value, Number)
+
+
 def test_v2_inf_uwi_leading_zero_value():
     las = lasio.read(stegfn("2.0", "sample_2.0_inf_uwi_leading_zero.las"))
     assert las.well["UWI"].value == "05001095820000"
@@ -232,6 +239,13 @@ def test_v2_inf_uwi_leading_zero_value():
 def test_v2_inf_api_leading_zero_value():
     las = lasio.read(stegfn("2.0", "sample_2.0_inf_api_leading_zero.las"))
     assert las.well["API"].value == "05001095820000"
+    # check that numerical fields are still treated as numbers
+    assert isinstance(las.well["STRT"].value, Number)
+
+
+def test_v2_inf_well_leading_zero_value():
+    las = lasio.read(stegfn("2.0", "sample_2.0_inf_well_leading_zero.las"))
+    assert las.well["WELL"].value == "05001095820000"
     # check that numerical fields are still treated as numbers
     assert isinstance(las.well["STRT"].value, Number)
 
@@ -547,13 +561,13 @@ def test_tab_dlm_numpy_engine():
 def test_df_include_units():
     # GitHub Issues #434 and #582
     las = lasio.examples.open("sample_curve_units.las")
-    #434
-    assert las.df().columns[0] == 'DT'
-    assert las.df(include_units=True).columns[0] == 'DT (US/M)'
-    assert las.df().columns[3] == 'NO_UNIT'
-    assert las.df(include_units=True).columns[3] == 'NO_UNIT'
-    #582
-    assert las.df().columns[5] == 'ILM:1'
-    assert las.df().columns[6] == 'ILM:2'
-    assert las.df(include_units=True).columns[5] == 'ILM (OHMM1)'
-    assert las.df(include_units=True).columns[6] == 'ILM (OHMM2)'
+    # 434
+    assert las.df().columns[0] == "DT"
+    assert las.df(include_units=True).columns[0] == "DT (US/M)"
+    assert las.df().columns[3] == "NO_UNIT"
+    assert las.df(include_units=True).columns[3] == "NO_UNIT"
+    # 582
+    assert las.df().columns[5] == "ILM:1"
+    assert las.df().columns[6] == "ILM:2"
+    assert las.df(include_units=True).columns[5] == "ILM (OHMM1)"
+    assert las.df(include_units=True).columns[6] == "ILM (OHMM2)"
