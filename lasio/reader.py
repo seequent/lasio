@@ -7,6 +7,7 @@ import sys
 import traceback
 from io import StringIO
 
+import chardetng
 import numpy as np
 
 from . import defaults, exceptions
@@ -75,8 +76,7 @@ def open_file(file_ref, **encoding_kwargs):
     """Open a file if necessary.
 
     If ``autodetect_encoding=True`` then ``chardetng`` is used to
-    detect the encoding, or ``chardet`` if that is not installed. Without either,
-    a few common encodings are tried.
+    detect the encoding.
 
     Arguments:
         file_ref (file-like object, str): either a filename, an open file
@@ -125,11 +125,10 @@ def open_with_codecs(
             `this section
             <https://docs.python.org/3/library/codecs.html#codec-base-classes>`__
             of the standard library's :mod:`codecs` module for more information)
-        autodetect_encoding (str or bool): default True to use
-            ``chardetng`` or `chardet <https://github.com/chardet/chardet>`__ to detect
-            encoding.
+        autodetect_encoding (bool): default True to use ``chardetng`` to
+            detect encoding.
             Note if set to False several common encodings will be tried but
-            neither will be used.
+            chardetng won't be used.
         autodetect_encoding_chars (int/None): number of chars to read from LAS
             file for auto-detection of encoding.
 
@@ -144,7 +143,7 @@ def open_with_codecs(
     else:
         nbytes = None
 
-    # Forget chardetng/chardet - if we can locate the BOM we just assume that's correct.
+    # Forget chardetng - if we can locate the BOM we just assume that's correct.
     nbytes_test = min(32, os.path.getsize(filename))
     with open(filename, mode="rb") as test:
         raw = test.read(nbytes_test)
@@ -159,10 +158,10 @@ def open_with_codecs(
                 raw = test.read()
             else:
                 raw = test.read(nbytes)
-        encoding = get_encoding(autodetect_encoding, raw)
+        encoding = get_encoding(raw)
         autodetect_encoding = False
 
-    # Or if no BOM found & no detector installed
+    # Or if no BOM found & autodetection is off
     if (not autodetect_encoding) and (not encoding):
         encoding = adhoc_test_encoding(filename)
         if encoding:
@@ -196,61 +195,22 @@ def adhoc_test_encoding(filename):
     return encoding
 
 
-def get_encoding(auto, raw):
+def get_encoding(raw):
     """
     Automatically detect character encoding.
 
     Arguments:
-        auto (str): auto-detection of character encoding - can be either
-            'chardetng', 'chardet', or True (the latter will pick the first
-            of these that is installed)
         raw (bytes): array of bytes to detect from
 
     Returns:
         A string specifying the character encoding.
 
     """
-    if auto is True:
-        try:
-            import chardetng
-        except ImportError:
-            try:
-                import chardet
-            except ImportError:
-                logger.debug(
-                    "chardetng or chardet is recommended for automatic detection of"
-                    " character encodings. Instead trying some common encodings."
-                )
-                return None
-            else:
-                method = "chardet"
-        else:
-            method = "chardetng"
-    else:
-        method = auto.lower()
-
-    logger.debug("get_encoding Using {}".format(method))
-    if method == "chardetng":
-        import chardetng
-
-        encoding = chardetng.detect(raw)
-        if encoding == "ascii":
-            # There may be non-ASCII text after the sample
-            encoding = "windows-1252"
-        confidence = "[unknown]"
-    elif method == "chardet":
-        import chardet
-
-        result = chardet.detect(raw)
-        encoding = result["encoding"]
-        confidence = result["confidence"]
-    else:
-        raise ValueError("Unknown encoding detector: {!r}".format(auto))
-    logger.debug(
-        "{} method detected encoding of {} at confidence {}".format(
-            method, encoding, confidence
-        )
-    )
+    encoding = chardetng.detect(raw)
+    logger.debug("chardetng detected encoding of {}".format(encoding))
+    if encoding == "ascii":
+        # There may be non-ASCII text after the sample
+        encoding = "windows-1252"
     return encoding
 
 

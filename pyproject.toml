@@ -8,7 +8,7 @@ version = "0.34+seequent2"
 description = "Read/write well data from Log ASCII Standard (LAS) files"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["numpy"]
+dependencies = ["numpy", "chardetng"]
 authors = [
     { name = "Kent Inverarity", email = "kinverarity@hotmail.com" }
 ]
@@ -38,8 +38,8 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-all = ["pandas", "chardet>=5,<6", "openpyxl"]
-test = ["pytest>=6", "pytest-cov", "coverage", "codecov", "pytest-benchmark", "black", "pandas", "chardet>=5,<6", "openpyxl"]
+all = ["pandas", "openpyxl"]
+test = ["pytest>=6", "pytest-cov", "coverage", "codecov", "pytest-benchmark", "black", "pandas", "openpyxl"]
 
 [project.scripts]
 las2excel = "lasio.excel:main"
