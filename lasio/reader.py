@@ -860,7 +860,7 @@ class SectionParser(object):
 
         """
         # number_strings: fields that shouldn't be converted to numbers
-        number_strings = ["API", "UWI"]
+        number_strings = ["API", "UWI", "WELL"]
 
         key_order = self.orders.get(keys["name"], self.default_order)
 
