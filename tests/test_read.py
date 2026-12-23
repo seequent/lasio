@@ -222,6 +222,13 @@ def test_v12_inf_api_leading_zero_value():
     assert isinstance(las.well["STRT"].value, Number)
 
 
+def test_v12_inf_well_leading_zero_value():
+    las = lasio.read(stegfn("1.2", "sample_inf_well_leading_zero.las"))
+    assert las.well["WELL"].value == "05001095820000"
+    # check that numerical fields are still treated as numbers
+    assert isinstance(las.well["STRT"].value, Number)
+
+
 def test_v2_inf_uwi_leading_zero_value():
     las = lasio.read(stegfn("2.0", "sample_2.0_inf_uwi_leading_zero.las"))
     assert las.well["UWI"].value == "05001095820000"
@@ -232,6 +239,13 @@ def test_v2_inf_uwi_leading_zero_value():
 def test_v2_inf_api_leading_zero_value():
     las = lasio.read(stegfn("2.0", "sample_2.0_inf_api_leading_zero.las"))
     assert las.well["API"].value == "05001095820000"
+    # check that numerical fields are still treated as numbers
+    assert isinstance(las.well["STRT"].value, Number)
+
+
+def test_v2_inf_well_leading_zero_value():
+    las = lasio.read(stegfn("2.0", "sample_2.0_inf_well_leading_zero.las"))
+    assert las.well["WELL"].value == "05001095820000"
     # check that numerical fields are still treated as numbers
     assert isinstance(las.well["STRT"].value, Number)
 
