@@ -7,6 +7,7 @@ import sys
 import traceback
 from io import StringIO
 
+import chardetng
 import numpy as np
 
 from . import defaults, exceptions
@@ -74,8 +75,8 @@ def check_for_path_obj(file_ref):
 def open_file(file_ref, **encoding_kwargs):
     """Open a file if necessary.
 
-    If ``autodetect_encoding=True`` then either ``cchardet`` or ``chardet`` or ``pyuchardet``
-    needs to be installed, or else an ``ImportError`` will be raised.
+    If ``autodetect_encoding=True`` then ``chardetng`` is used to
+    detect the encoding.
 
     Arguments:
         file_ref (file-like object, str): either a filename, an open file
@@ -108,7 +109,7 @@ def open_with_codecs(
     encoding=None,
     encoding_errors="replace",
     autodetect_encoding=True,
-    autodetect_encoding_chars=4000,
+    autodetect_encoding_chars=65536,
 ):
     """
     Read Unicode data from file.
@@ -124,11 +125,10 @@ def open_with_codecs(
             `this section
             <https://docs.python.org/3/library/codecs.html#codec-base-classes>`__
             of the standard library's :mod:`codecs` module for more information)
-        autodetect_encoding (str or bool): default True to use
-            `chardet <https://github.com/chardet/chardet>`__ to detect
-            encoding.
+        autodetect_encoding (bool): default True to use ``chardetng`` to
+            detect encoding.
             Note if set to False several common encodings will be tried but
-            chardet won't be used.
+            chardetng won't be used.
         autodetect_encoding_chars (int/None): number of chars to read from LAS
             file for auto-detection of encoding.
 
@@ -143,7 +143,7 @@ def open_with_codecs(
     else:
         nbytes = None
 
-    # Forget [c]chardet - if we can locate the BOM we just assume that's correct.
+    # Forget chardetng - if we can locate the BOM we just assume that's correct.
     nbytes_test = min(32, os.path.getsize(filename))
     with open(filename, mode="rb") as test:
         raw = test.read(nbytes_test)
@@ -158,10 +158,10 @@ def open_with_codecs(
                 raw = test.read()
             else:
                 raw = test.read(nbytes)
-        encoding = get_encoding(autodetect_encoding, raw)
+        encoding = get_encoding(raw)
         autodetect_encoding = False
 
-    # Or if no BOM found & chardet not installed
+    # Or if no BOM found & autodetection is off
     if (not autodetect_encoding) and (not encoding):
         encoding = adhoc_test_encoding(filename)
         if encoding:
@@ -195,67 +195,23 @@ def adhoc_test_encoding(filename):
     return encoding
 
 
-def get_encoding(auto, raw):
+def get_encoding(raw):
     """
     Automatically detect character encoding.
 
     Arguments:
-        auto (str): auto-detection of character encoding - can be either
-            'chardet', 'cchardet', 'pyuchardet', False, or True (the latter will pick the
-            fastest available option)
         raw (bytes): array of bytes to detect from
 
     Returns:
         A string specifying the character encoding.
 
     """
-    if auto is True:
-        try:
-            import pyuchardet as chardet
-        except ImportError:
-            try:
-                import cchardet as chardet
-            except ImportError:
-                try:
-                    import chardet
-                except ImportError:
-                    logger.debug(
-                        "chardet, cchardet or pyuchardet is recommended for automatic"
-                        " detection of character encodings. Instead trying some"
-                        " common encodings."
-                    )
-                    return None
-                else:
-                    logger.debug("get_encoding Using chardet")
-                    method = "chardet"
-            else:
-                logger.debug("get_encoding Using cchardet")
-                method = "cchardet"
-        else:
-            logger.debug("get_encoding Using pyuchardet")
-            method = "pyuchardet"
-    elif auto.lower() == "chardet":
-        import chardet
-
-        logger.debug("get_encoding Using chardet")
-        method = "chardet"
-    elif auto.lower() == "cchardet":
-        import cchardet as chardet
-
-        logger.debug("get_encoding Using cchardet")
-        method = "cchardet"
-    elif auto.lower() == "pyuchardet":
-        import pyuchardet as chardet
-
-        logger.debug("get_encoding Using pyuchardet")
-        method = "pyuchardet"
-    result = chardet.detect(raw)
-    logger.debug(
-        "{} method detected encoding of {} at confidence {}".format(
-            method, result["encoding"], result.get("confidence", "[unknown]")
-        )
-    )
-    return result["encoding"]
+    encoding = chardetng.detect(raw)
+    logger.debug("chardetng detected encoding of {}".format(encoding))
+    if encoding == "ascii":
+        # There may be non-ASCII text after the sample
+        encoding = "windows-1252"
+    return encoding
 
 
 def find_sections_in_file(file_obj):
